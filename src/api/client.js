@@ -1,0 +1,142 @@
+import axios from "axios";
+
+// Determine if we're in Persian mode (for local dev)
+const isPersianMode = () => {
+  const hostname = window.location.hostname;
+  const domain = localStorage.getItem("domain");
+
+  // If hostname is replio.ir, definitely Persian
+  if (hostname.includes("replio.ir")) {
+    return true;
+  }
+
+  // If domain is explicitly set in localStorage, use that
+  if (domain) {
+    return domain === "replio.ir";
+  }
+
+  // For localhost/local development, default to Persian mode
+  // (change this to false if you want English as default)
+  if (hostname === "localhost" || hostname === "127.0.0.1") {
+    return true; // Default to Persian for local dev
+  }
+
+  return false;
+};
+
+// Get API base URL - same backend handles both Persian and English
+const getApiBaseUrl = () => {
+  if (import.meta.env.VITE_API_BASE_URL) {
+    return import.meta.env.VITE_API_BASE_URL;
+  }
+  // Same backend port for both languages - backend detects language from X-Domain header
+  return "http://localhost:8000/api/v1";
+};
+
+// Create axios instance
+const client = axios.create({
+  baseURL: getApiBaseUrl(),
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
+
+// Get domain from current window location
+const getCurrentDomain = () => {
+  const hostname = window.location.hostname;
+
+  // Check hostname first
+  if (hostname.includes("replio.ir")) {
+    return "replio.ir";
+  } else if (hostname.includes("socialconverse.com")) {
+    return "socialconverse.com";
+  }
+
+  // Check localStorage for explicit domain setting
+  const storedDomain = localStorage.getItem("domain");
+  if (storedDomain) {
+    return storedDomain;
+  }
+
+  // For localhost, default based on Persian mode detection
+  // This ensures consistency with isPersianMode()
+  return isPersianMode() ? "replio.ir" : "socialconverse.com";
+};
+
+// Request interceptor - add JWT token and domain header
+client.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem("access_token");
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+
+    // Add domain header - backend uses this to determine language
+    const domain = getCurrentDomain();
+    config.headers["X-Domain"] = domain;
+
+    // If data is FormData, don't set Content-Type - let browser set it with boundary
+    if (config.data instanceof FormData) {
+      delete config.headers["Content-Type"];
+    }
+
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
+
+// Response interceptor - handle token refresh
+client.interceptors.response.use(
+  (response) => {
+    return response;
+  },
+  async (error) => {
+    const originalRequest = error.config;
+
+    // If 401 and not already retrying, try to refresh token
+    if (error.response?.status === 401 && !originalRequest._retry) {
+      originalRequest._retry = true;
+
+      try {
+        const refreshToken = localStorage.getItem("refresh_token");
+        if (!refreshToken) {
+          // No refresh token, redirect to login
+          localStorage.removeItem("access_token");
+          localStorage.removeItem("refresh_token");
+          window.location.href = "/login";
+          return Promise.reject(error);
+        }
+
+        // Try to refresh token
+        const response = await axios.post(
+          `${getApiBaseUrl()}/auth/token/refresh/`,
+          {
+            refresh: refreshToken,
+          }
+        );
+
+        const { access, refresh } = response.data;
+        localStorage.setItem("access_token", access);
+        if (refresh) {
+          localStorage.setItem("refresh_token", refresh);
+        }
+
+        // Retry original request with new token
+        originalRequest.headers.Authorization = `Bearer ${access}`;
+        return client(originalRequest);
+      } catch (refreshError) {
+        // Refresh failed, redirect to login
+        localStorage.removeItem("access_token");
+        localStorage.removeItem("refresh_token");
+        window.location.href = "/login";
+        return Promise.reject(refreshError);
+      }
+    }
+
+    return Promise.reject(error);
+  }
+);
+
+export default client;

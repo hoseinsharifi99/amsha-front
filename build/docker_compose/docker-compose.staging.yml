@@ -1,0 +1,25 @@
+services:
+  front-end:
+    image: ${FRONTEND_IMG}
+    restart: always
+    container_name: front-end-staging
+    deploy:
+      mode: replicated
+      replicas: 1
+    networks:
+      - fe_network
+      - main_network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.front-end-staging.rule=(Host(`staging.replio.ir`) || Host(`staging.socialconverse.com`)) && !PathPrefix(`/api`) && !PathPrefix(`/admin`) && !PathPrefix(`/media`)"
+      - "traefik.http.routers.front-end-staging.priority=1"
+      - "traefik.http.routers.front-end-staging.tls=true"
+      - "traefik.http.routers.front-end-staging.tls.certresolver=letsencrypt"
+      - "traefik.http.services.front-end-staging.loadbalancer.server.port=80"
+
+networks:
+  fe_network:
+    external: false
+  main_network:
+    name: main_network
+    external: true

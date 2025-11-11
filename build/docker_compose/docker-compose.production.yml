@@ -1,0 +1,25 @@
+services:
+  front-end:
+    image: ${FRONTEND_IMG}
+    restart: always
+    container_name: front-end
+    deploy:
+      mode: replicated
+      replicas: 1
+    networks:
+      - fe_network
+      - main_network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.front-end.rule=(Host(`replio.ir`) || Host(`www.replio.ir`) || Host(`socialconverse.com`) || Host(`www.socialconverse.com`)) && !PathPrefix(`/api`) && !PathPrefix(`/admin`) && !PathPrefix(`/media`)"
+      - "traefik.http.routers.front-end.priority=1"
+      - "traefik.http.routers.front-end.tls=true"
+      - "traefik.http.routers.front-end.tls.certresolver=letsencrypt"
+      - "traefik.http.services.front-end.loadbalancer.server.port=80"
+
+networks:
+  fe_network:
+    external: false
+  main_network:
+    name: main_network
+    external: true
