@@ -10,13 +10,23 @@ export default function Footer() {
   return (
     <footer className="bg-gray-900 text-gray-300 py-12 px-6 md:px-12 lg:px-20">
       <div className="max-w-7xl mx-auto">
-        <div className={`grid md:grid-cols-4 gap-8 mb-8 ${isRTL ? "md:grid-flow-dense" : ""}`}>
+        <div
+          className={`grid md:grid-cols-4 gap-8 mb-8 ${
+            isRTL ? "md:grid-flow-dense" : ""
+          }`}
+        >
           {/* Brand */}
-          <div className={`md:col-span-2 ${isRTL ? "md:col-start-3 md:col-end-5" : ""}`}>
+          <div
+            className={`md:col-span-2 ${
+              isRTL ? "md:col-start-3 md:col-end-5" : ""
+            }`}
+            dir={isRTL ? "rtl" : "ltr"}
+          >
             <div
               className={`flex items-center gap-3 mb-4 ${
-                isRTL ? "flex-row-reverse justify-end" : ""
+                isRTL ? "flex-row-reverse ml-auto w-fit" : ""
               }`}
+              dir="ltr"
             >
               <div className="w-10 h-10 bg-gradient-to-br from-purple-600 to-blue-600 rounded-xl flex items-center justify-center">
                 <svg
@@ -33,16 +43,24 @@ export default function Footer() {
                   />
                 </svg>
               </div>
-              <span className="text-xl font-bold text-white">{t("common.appName")}</span>
+              <span className="text-xl font-bold text-white">
+                {t("common.appName")}
+              </span>
             </div>
-            <p className={`text-gray-400 mb-4 max-w-md ${isRTL ? "text-right" : ""}`}>
+            <p
+              className={`text-gray-400 mb-4 max-w-md ${
+                isRTL ? "text-right" : ""
+              }`}
+            >
               {t("footer.description")}
             </p>
           </div>
 
           {/* Links */}
           <div>
-            <h4 className="text-white font-semibold mb-4">{t("footer.product")}</h4>
+            <h4 className="text-white font-semibold mb-4">
+              {t("footer.product")}
+            </h4>
             <ul className="space-y-2">
               <li>
                 <button className="text-gray-400 hover:text-white transition-colors">
@@ -66,7 +84,9 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="text-white font-semibold mb-4">{t("footer.company")}</h4>
+            <h4 className="text-white font-semibold mb-4">
+              {t("footer.company")}
+            </h4>
             <ul className="space-y-2">
               <li>
                 <button className="text-gray-400 hover:text-white transition-colors">
@@ -98,9 +118,7 @@ export default function Footer() {
             isRTL ? "md:flex-row-reverse" : ""
           }`}
         >
-          <p className="text-sm text-gray-400">
-            {t("footer.copyright")}
-          </p>
+          <p className="text-sm text-gray-400">{t("footer.copyright")}</p>
           <div className={`flex gap-6 ${isRTL ? "flex-row-reverse" : ""}`}>
             <button className="text-gray-400 hover:text-white transition-colors">
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -123,4 +141,3 @@ export default function Footer() {
     </footer>
   );
 }
-

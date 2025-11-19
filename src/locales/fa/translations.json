@@ -36,7 +36,8 @@
     "dashboard": "داشبورد",
     "login": "ورود",
     "getStarted": "شروع کنید",
-    "profile": "پروفایل"
+    "profile": "پروفایل",
+    "logout": "خروج"
   },
   "breadcrumb": {
     "dashboard": "داشبورد",

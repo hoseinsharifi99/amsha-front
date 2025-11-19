@@ -36,7 +36,8 @@
     "dashboard": "Dashboard",
     "login": "Login",
     "getStarted": "Get Started",
-    "profile": "Profile"
+    "profile": "Profile",
+    "logout": "Logout"
   },
   "breadcrumb": {
     "dashboard": "Dashboard",
