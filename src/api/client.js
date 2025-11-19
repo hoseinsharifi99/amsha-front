@@ -32,7 +32,10 @@ const getApiBaseUrl = () => {
     return import.meta.env.VITE_API_BASE_URL;
   }
   // Production API endpoint
-  if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+  if (
+    window.location.hostname !== "localhost" &&
+    window.location.hostname !== "127.0.0.1"
+  ) {
     return "https://services.socialconverse.com/api/v1";
   }
   // Development - same backend port for both languages
@@ -147,11 +150,13 @@ client.interceptors.response.use(
 
     // Show error notification for backend errors (except 401 which is handled above)
     if (error.response && error.response.status !== 401) {
-      const errorMessage = 
+      const errorMessage =
         error.response?.data?.error ||
         error.response?.data?.message ||
         error.response?.data?.detail ||
-        (typeof error.response?.data === 'string' ? error.response.data : null) ||
+        (typeof error.response?.data === "string"
+          ? error.response.data
+          : null) ||
         `Error ${error.response.status}: ${error.response.statusText}`;
 
       notification.error({
