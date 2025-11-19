@@ -9,7 +9,13 @@ import EmptyState from "../UI/EmptyState";
 /**
  * ReplyRulesList - List of reply rules with add/edit/delete functionality
  */
-export default function ReplyRulesList({ rules = [], replyId, onRefresh, onSubmit, onDelete }) {
+export default function ReplyRulesList({
+  rules = [],
+  replyId,
+  onRefresh,
+  onSubmit,
+  onDelete,
+}) {
   const { t } = useTranslation();
   const [formVisible, setFormVisible] = useState(false);
   const [editingRule, setEditingRule] = useState(null);
@@ -47,9 +53,13 @@ export default function ReplyRulesList({ rules = [], replyId, onRefresh, onSubmi
     }
   };
 
+  // Determine title based on number of rules
+  const rulesTitle =
+    rules.length <= 1 ? t("rules.titleSingle") : t("rules.titleMultiple");
+
   return (
     <Card
-      title={t("rules.title")}
+      title={rulesTitle}
       extra={
         <Button
           type="primary"
@@ -64,7 +74,7 @@ export default function ReplyRulesList({ rules = [], replyId, onRefresh, onSubmi
       {rules.length === 0 ? (
         <EmptyState
           message={t("rules.noRules")}
-          description={t("rules.addRule") + " " + t("rules.noRules").toLowerCase()}
+          description={t("rules.description")}
         >
           <Button type="primary" onClick={handleAdd}>
             {t("rules.addRule")}
@@ -96,4 +106,3 @@ export default function ReplyRulesList({ rules = [], replyId, onRefresh, onSubmi
     </Card>
   );
 }
-

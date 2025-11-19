@@ -32,9 +32,10 @@ export default function ReplyRuleForm({
     setLoading(true);
     try {
       const data = {
-        type: values.type,
+        type: "exact", // Always use exact match
         value: values.value,
-        reply: parseInt(replyId, 10),
+        // replyId can be null for new replies (will be handled in parent)
+        reply: replyId ? (typeof replyId === 'number' ? replyId : parseInt(replyId, 10)) : null,
       };
       await onSubmit(data);
       form.resetFields();
@@ -60,21 +61,12 @@ export default function ReplyRuleForm({
         layout="vertical"
         onFinish={handleSubmit}
         initialValues={{
-          type: "contains",
+          type: "exact",
         }}
       >
-        <Form.Item
-          name="type"
-          label={t("rules.ruleType")}
-          rules={[{ required: true, message: t("rules.pleaseSelectRuleType") }]}
-        >
-          <Select>
-            <Option value="exact">{t("rules.exactMatch")}</Option>
-            <Option value="contains">{t("rules.contains")}</Option>
-            <Option value="starts_with">{t("rules.startsWith")}</Option>
-            <Option value="ends_with">{t("rules.endsWith")}</Option>
-            <Option value="regex">{t("rules.regularExpression")}</Option>
-          </Select>
+        {/* Hidden input for rule type - always set to exact match */}
+        <Form.Item name="type" hidden initialValue="exact">
+          <Input type="hidden" />
         </Form.Item>
 
         <Form.Item

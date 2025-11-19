@@ -11,7 +11,7 @@ export default function Home() {
 
   return (
     <div
-      className={`min-h-screen bg-gray-50 ${isRTL ? "rtl" : "ltr"}`}
+      className={`min-h-screen bg-gray-100 ${isRTL ? "rtl" : "ltr"}`}
       dir={isRTL ? "rtl" : "ltr"}
     >
       <Header />

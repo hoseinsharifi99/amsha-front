@@ -29,6 +29,8 @@ const getInitialLanguage = () => {
   return hostname === "localhost" || hostname === "127.0.0.1" ? "fa" : "en";
 };
 
+const initialLanguage = getInitialLanguage();
+
 i18n.use(initReactI18next).init({
   resources: {
     en: {
@@ -38,7 +40,7 @@ i18n.use(initReactI18next).init({
       translation: faTranslations,
     },
   },
-  lng: getInitialLanguage(),
+  lng: initialLanguage,
   fallbackLng: "en",
   interpolation: {
     escapeValue: false, // React already escapes values
@@ -47,6 +49,10 @@ i18n.use(initReactI18next).init({
     useSuspense: false,
   },
 });
+
+// Set document direction on initial load
+document.documentElement.lang = initialLanguage;
+document.documentElement.dir = initialLanguage === "fa" ? "rtl" : "ltr";
 
 // Listen for language changes and update document direction
 i18n.on("languageChanged", (lng) => {

@@ -26,7 +26,7 @@ export default function Login() {
 
   return (
     <PageLayout showFooter={false}>
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 'calc(100vh - 80px)', background: '#f0f2f5' }}>
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 'calc(100vh - 80px)' }}>
         <Card style={{ width: 400 }}>
           <h2 style={{ textAlign: 'center', marginBottom: 24 }}>{t("auth.login")}</h2>
           <Form

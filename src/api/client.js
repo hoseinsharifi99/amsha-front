@@ -1,4 +1,6 @@
 import axios from "axios";
+import { notification } from "antd";
+import i18n from "../i18n/config";
 
 // Determine if we're in Persian mode (for local dev)
 const isPersianMode = () => {
@@ -87,7 +89,7 @@ client.interceptors.request.use(
   }
 );
 
-// Response interceptor - handle token refresh
+// Response interceptor - handle token refresh and show error notifications
 client.interceptors.response.use(
   (response) => {
     return response;
@@ -133,6 +135,33 @@ client.interceptors.response.use(
         window.location.href = "/login";
         return Promise.reject(refreshError);
       }
+    }
+
+    // Show error notification for backend errors (except 401 which is handled above)
+    if (error.response && error.response.status !== 401) {
+      const errorMessage = 
+        error.response?.data?.error ||
+        error.response?.data?.message ||
+        error.response?.data?.detail ||
+        (typeof error.response?.data === 'string' ? error.response.data : null) ||
+        `Error ${error.response.status}: ${error.response.statusText}`;
+
+      notification.error({
+        message: i18n.t("messages.error.somethingWentWrong"),
+        description: errorMessage,
+        placement: "topRight",
+        duration: 0, // Don't auto-close, user must click X
+        closable: true,
+      });
+    } else if (!error.response) {
+      // Network error or no response
+      notification.error({
+        message: i18n.t("messages.error.networkError"),
+        description: i18n.t("messages.error.networkError"),
+        placement: "topRight",
+        duration: 0,
+        closable: true,
+      });
     }
 
     return Promise.reject(error);

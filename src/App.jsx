@@ -109,6 +109,9 @@ function App() {
             token: {
               // Customize theme colors per domain
               colorPrimary: isRTL ? "#1890ff" : "#1890ff",
+              // Apply Estedad font to all Ant Design components
+              fontFamily:
+                "'Estedad', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif",
             },
           }}
         >

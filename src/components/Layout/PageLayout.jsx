@@ -9,20 +9,17 @@ import Footer from "../Footer";
  * @param {boolean} props.showFooter - Whether to show footer (default: true)
  * @param {string} props.className - Additional CSS classes
  */
-export default function PageLayout({ 
-  children, 
-  showHeader = true, 
+export default function PageLayout({
+  children,
+  showHeader = true,
   showFooter = true,
-  className = "" 
+  className = "",
 }) {
   return (
-    <div className={`min-h-screen flex flex-col ${className}`}>
+    <div className={`min-h-screen flex flex-col bg-gray-100 ${className}`}>
       {showHeader && <Header />}
-      <main className="flex-1">
-        {children}
-      </main>
+      <main className="flex-1">{children}</main>
       {showFooter && <Footer />}
     </div>
   );
 }
-

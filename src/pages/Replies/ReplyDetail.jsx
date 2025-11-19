@@ -1,6 +1,17 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Form, Input, Select, Button, Card, message, Row, Col } from "antd";
+import {
+  Form,
+  Input,
+  Button,
+  Card,
+  message,
+  Row,
+  Col,
+  Typography,
+  Switch,
+} from "antd";
+import { EditOutlined } from "@ant-design/icons";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useRTL } from "../../hooks/useRTL";
@@ -10,7 +21,7 @@ import ReplyContentsList from "../../components/Replies/ReplyContentsList";
 import InstagramDMMockup from "../../components/InstagramDMMockup";
 import client from "../../api/client";
 
-const { Option } = Select;
+const { Title } = Typography;
 
 export default function ReplyDetail() {
   const { accountId, replyId } = useParams();
@@ -19,51 +30,101 @@ export default function ReplyDetail() {
   const { t } = useTranslation();
   const isRTL = useRTL();
   const [form] = Form.useForm();
+  const [isEditingName, setIsEditingName] = useState(false);
   const isNew = replyId === "new";
 
-  const { data: reply, isLoading } = useQuery({
+  // Validate accountId
+  const accountIdNum = accountId
+    ? typeof accountId === "number"
+      ? accountId
+      : parseInt(accountId, 10)
+    : null;
+  const isValidAccount =
+    accountIdNum && !isNaN(accountIdNum) && accountIdNum > 0;
+
+  const { data: reply } = useQuery({
     queryKey: ["reply", replyId],
     queryFn: async () => {
+      if (!replyId || replyId === "new" || isNaN(parseInt(replyId, 10))) {
+        return null;
+      }
       const response = await client.get(`/replies/${replyId}/`);
       return response.data;
     },
-    enabled: !isNew,
+    enabled:
+      !isNew && replyId && replyId !== "new" && !isNaN(parseInt(replyId, 10)),
   });
 
   const { data: rules = [], refetch: refetchRules } = useQuery({
     queryKey: ["rules", replyId],
     queryFn: async () => {
+      if (!replyId || replyId === "new" || isNaN(parseInt(replyId, 10))) {
+        return [];
+      }
       const response = await client.get(`/replies/${replyId}/rules/`);
       return response.data;
     },
-    enabled: !isNew,
+    enabled:
+      !isNew && replyId && replyId !== "new" && !isNaN(parseInt(replyId, 10)),
   });
 
   const { data: contents = [], refetch: refetchContents } = useQuery({
     queryKey: ["contents", replyId],
     queryFn: async () => {
+      if (!replyId || replyId === "new" || isNaN(parseInt(replyId, 10))) {
+        return [];
+      }
       const response = await client.get(`/replies/${replyId}/contents/`);
       return response.data;
     },
-    enabled: !isNew,
+    enabled:
+      !isNew && replyId && replyId !== "new" && !isNaN(parseInt(replyId, 10)),
   });
+
+  // Helper functions for quick reply constraints
+  const sortedContents = [...contents].sort(
+    (a, b) => (a.order || 0) - (b.order || 0)
+  );
+  const quickReplyContent = sortedContents.find(
+    (c) => c.content_type === "quick_reply"
+  );
+  const hasQuickReply = !!quickReplyContent;
 
   const saveMutation = useMutation({
     mutationFn: async (data) => {
       if (isNew) {
+        // Validate accountId
+        if (!isValidAccount || !accountIdNum) {
+          throw new Error("Invalid account ID");
+        }
+        // Use first rule value as name if name is not provided
+        const name =
+          data.name ||
+          (rules.length > 0 ? rules[0]?.value : t("replies.addNewAutoReply"));
         const response = await client.post("/replies/", {
-          ...data,
-          account: accountId,
+          name,
+          source: "all", // Always set source to "all"
+          account: accountIdNum,
         });
         return response.data;
       } else {
-        const response = await client.patch(`/replies/${replyId}/`, data);
+        // Validate replyId for updates
+        const replyIdNum =
+          typeof replyId === "number" ? replyId : parseInt(replyId, 10);
+        if (isNaN(replyIdNum) || replyIdNum <= 0) {
+          throw new Error("Invalid reply ID");
+        }
+        const response = await client.patch(`/replies/${replyIdNum}/`, {
+          ...data,
+          source: "all", // Always set source to "all"
+        });
         return response.data;
       }
     },
     onSuccess: (data) => {
       message.success(t("replies.replySavedSuccessfully"));
       queryClient.invalidateQueries(["replies"]);
+      setIsEditingName(false);
       if (isNew) {
         navigate(`/accounts/${accountId}/replies/${data.id}`);
       }
@@ -78,11 +139,55 @@ export default function ReplyDetail() {
   // Rule mutations
   const createRuleMutation = useMutation({
     mutationFn: async (data) => {
-      const response = await client.post("/rules/", data);
-      return response.data;
+      // Validate accountId - use the validated one from component scope
+      if (!isValidAccount || !accountIdNum) {
+        throw new Error("Invalid account ID");
+      }
+
+      // If this is a new reply (no replyId or replyId is "new"), create the reply first
+      if (isNew || !data.reply || data.reply === null) {
+        // Create the reply first
+        const replyResponse = await client.post("/replies/", {
+          name: data.value,
+          source: "all",
+          account: accountIdNum,
+        });
+        const newReplyId = replyResponse.data.id;
+
+        // Create the rule with the new reply ID
+        const ruleResponse = await client.post("/rules/", {
+          type: "exact",
+          value: data.value,
+          reply: newReplyId,
+        });
+        return { ...ruleResponse.data, ruleValue: data.value, newReplyId };
+      } else {
+        // For existing replies, ensure reply ID is valid
+        const replyIdNum =
+          typeof data.reply === "number"
+            ? data.reply
+            : parseInt(data.reply, 10);
+        if (isNaN(replyIdNum) || replyIdNum <= 0) {
+          throw new Error("Invalid reply ID");
+        }
+        const response = await client.post("/rules/", {
+          type: "exact",
+          value: data.value,
+          reply: replyIdNum,
+        });
+        return { ...response.data, ruleValue: data.value };
+      }
     },
-    onSuccess: () => {
-      refetchRules();
+    onSuccess: (result) => {
+      // If we created a new reply, navigate to it and invalidate queries
+      if (result.newReplyId) {
+        queryClient.invalidateQueries(["replies"]);
+        navigate(`/accounts/${accountId}/replies/${result.newReplyId}`, {
+          replace: true,
+        });
+      } else {
+        refetchRules();
+      }
       message.success(t("rules.ruleCreated"));
     },
     onError: (error) => {
@@ -123,6 +228,25 @@ export default function ReplyDetail() {
         error.response?.data?.error || t("rules.failedToDeleteRule")
       );
       throw error;
+    },
+  });
+
+  // Reply status mutation
+  const updateReplyStatusMutation = useMutation({
+    mutationFn: async ({ replyId, isActive }) => {
+      const response = await client.patch(`/replies/${replyId}/`, {
+        is_active: isActive,
+      });
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries(["reply", replyId]);
+      message.success(t("replies.replySavedSuccessfully"));
+    },
+    onError: (error) => {
+      message.error(
+        error.response?.data?.error || t("replies.failedToSaveReply")
+      );
     },
   });
 
@@ -215,7 +339,6 @@ export default function ReplyDetail() {
     if (reply && !isNew) {
       form.setFieldsValue({
         name: reply.name,
-        source: reply.source,
       });
     }
   }, [reply, form, isNew]);
@@ -225,18 +348,13 @@ export default function ReplyDetail() {
   };
 
   const handleRuleSubmit = async (values, editingRule = null) => {
-    try {
-      if (editingRule?.id) {
-        await updateRuleMutation.mutateAsync({
-          id: editingRule.id,
-          data: { type: values.type, value: values.value },
-        });
-      } else {
-        await createRuleMutation.mutateAsync(values);
-      }
-    } catch (error) {
-      // Error is handled by mutation
-      throw error;
+    if (editingRule?.id) {
+      await updateRuleMutation.mutateAsync({
+        id: editingRule.id,
+        data: { type: values.type, value: values.value },
+      });
+    } else {
+      await createRuleMutation.mutateAsync(values);
     }
   };
 
@@ -244,16 +362,66 @@ export default function ReplyDetail() {
     deleteRuleMutation.mutate(ruleId);
   };
 
+  const handleReplyStatusChange = (checked) => {
+    if (!replyId || replyId === "new" || isNaN(parseInt(replyId, 10))) {
+      return;
+    }
+    const replyIdNum = parseInt(replyId, 10);
+    updateReplyStatusMutation.mutate({
+      replyId: replyIdNum,
+      isActive: checked,
+    });
+  };
+
   const handleContentSubmit = async (formData, contentId) => {
-    try {
-      if (contentId) {
-        await updateContentMutation.mutateAsync({ id: contentId, formData });
-      } else {
-        await createContentMutation.mutateAsync(formData);
+    // Enforce quick reply constraints
+    if (contentId) {
+      // Updating existing content
+      const existingContent = contents.find((c) => c.id === contentId);
+      const isUpdatingQuickReply =
+        existingContent?.content_type === "quick_reply";
+
+      // Check if trying to change content type to quick_reply when one already exists
+      if (formData instanceof FormData) {
+        const contentType = formData.get("content_type");
+        if (
+          contentType === "quick_reply" &&
+          hasQuickReply &&
+          !isUpdatingQuickReply
+        ) {
+          message.error(t("contents.quickReplyAlreadyExists"));
+          throw new Error("Quick reply already exists");
+        }
       }
-    } catch (error) {
-      // Error is handled by mutation
-      throw error;
+
+      await updateContentMutation.mutateAsync({ id: contentId, formData });
+    } else {
+      // Creating new content
+      if (formData instanceof FormData) {
+        const contentType = formData.get("content_type");
+        if (contentType === "quick_reply" && hasQuickReply) {
+          message.error(t("contents.quickReplyAlreadyExists"));
+          throw new Error("Quick reply already exists");
+        }
+        // Ensure quick reply gets highest order
+        if (contentType === "quick_reply") {
+          const maxOrder =
+            contents.length > 0
+              ? Math.max(...contents.map((c) => c.order || 0))
+              : -1;
+          formData.set("order", String(maxOrder + 1));
+        } else if (hasQuickReply) {
+          // If quick reply exists, new content must be inserted before it
+          // We'll insert it at the quick reply's order, which will push quick reply to the end
+          const quickReplyOrder = quickReplyContent.order || 0;
+          formData.set("order", String(quickReplyOrder));
+          // Shift quick reply order up to maintain it as last
+          await client.patch(`/contents/${quickReplyContent.id}/`, {
+            order: quickReplyOrder + 1,
+          });
+        }
+      }
+      await createContentMutation.mutateAsync(formData);
     }
   };
 
@@ -261,99 +429,174 @@ export default function ReplyDetail() {
     deleteContentMutation.mutate(contentId);
   };
 
+  const handleContentReorder = async (contentIds) => {
+    try {
+      // Ensure replyId is valid
+      const replyIdNum =
+        typeof replyId === "number" ? replyId : parseInt(replyId, 10);
+      if (isNaN(replyIdNum) || replyIdNum <= 0) {
+        throw new Error("Invalid reply ID");
+      }
+
+      // Enforce quick reply must be last
+      if (hasQuickReply) {
+        const quickReplyId = quickReplyContent.id;
+        const quickReplyNewIndex = contentIds.indexOf(quickReplyId);
+        const lastIndex = contentIds.length - 1;
+
+        if (quickReplyNewIndex !== lastIndex) {
+          // Move quick reply to last position
+          const otherIds = contentIds.filter((id) => id !== quickReplyId);
+          contentIds = [...otherIds, quickReplyId];
+        }
+      }
+
+      await client.post(`/replies/${replyIdNum}/reorder_contents/`, {
+        content_ids: contentIds,
+      });
+      // Refresh contents to get updated order
+      refetchContents();
+      message.success(t("contents.contentsReordered"));
+    } catch (error) {
+      message.error(
+        error.response?.data?.error || t("contents.failedToReorderContents")
+      );
+    }
+  };
+
+  const handleNameSave = (values) => {
+    saveMutation.mutate(values);
+  };
+
   return (
     <PageLayout>
-      <div className="container mx-auto px-4 py-6">
-        <Card className="mb-6">
-          <Form form={form} onFinish={onFinish} layout="vertical">
-            <Row gutter={16}>
-              <Col xs={24} md={12}>
-                <Form.Item
-                  name="name"
-                  label={t("common.name")}
-                  rules={[
-                    { required: true, message: t("replies.pleaseEnterName") },
-                  ]}
+      <div className="container mx-auto px-4 py-6" dir={isRTL ? "rtl" : "ltr"}>
+        {/* Title Section */}
+        <div className="mb-6">
+          {isNew ? (
+            <Title level={3}>{t("replies.addNewAutoReply")}</Title>
+          ) : (
+            <div className="flex items-center gap-3">
+              {isEditingName ? (
+                <Form
+                  form={form}
+                  onFinish={handleNameSave}
+                  initialValues={{ name: reply?.name }}
+                  className="flex-1"
                 >
-                  <Input />
-                </Form.Item>
-              </Col>
-              <Col xs={24} md={12}>
-                <Form.Item
-                  name="source"
-                  label={t("replies.source")}
-                  rules={[
-                    {
-                      required: true,
-                      message: t("replies.pleaseSelectSource"),
-                    },
-                  ]}
-                >
-                  <Select>
-                    <Option value="comment">{t("replies.comment")}</Option>
-                    <Option value="message">{t("replies.message")}</Option>
-                    <Option value="all">{t("replies.all")}</Option>
-                  </Select>
-                </Form.Item>
-              </Col>
-            </Row>
-            <Form.Item>
-              <Button
-                type="primary"
-                htmlType="submit"
-                loading={saveMutation.isPending}
-              >
-                {t("common.save")}
-              </Button>
+                  <Form.Item
+                    name="name"
+                    rules={[
+                      { required: true, message: t("replies.pleaseEnterName") },
+                    ]}
+                    className="mb-0"
+                  >
+                    <Input
+                      autoFocus
+                      onBlur={() => {
+                        if (form.getFieldValue("name")) {
+                          form.submit();
+                        } else {
+                          setIsEditingName(false);
+                        }
+                      }}
+                      onPressEnter={() => form.submit()}
+                    />
+                  </Form.Item>
+                </Form>
+              ) : (
+                <>
+                  <Title level={2} className="mb-0">
+                    {reply?.name || t("replies.addNewAutoReply")}
+                  </Title>
+                  {reply && (
+                    <div className="flex items-center gap-2">
+                      <Switch
+                        checked={reply?.is_active !== false}
+                        onChange={handleReplyStatusChange}
+                        loading={updateReplyStatusMutation.isPending}
+                        checkedChildren={t("common.active")}
+                        unCheckedChildren={t("common.inactive")}
+                        size="small"
+                      />
+                      {reply?.name && (
+                        <Button
+                          type="text"
+                          icon={<EditOutlined />}
+                          onClick={() => setIsEditingName(true)}
+                          size="small"
+                        />
+                      )}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Hidden form for saving source */}
+        {!isNew && (
+          <Form form={form} onFinish={onFinish} style={{ display: "none" }}>
+            <Form.Item name="source" initialValue="all">
+              <Input type="hidden" />
             </Form.Item>
           </Form>
-        </Card>
+        )}
 
-        {!isNew && (
-          <Row gutter={[16, 16]}>
-            {/* Reply Rules Section */}
-            <Col xs={24} lg={8} order={isRTL ? 3 : 1}>
-              <ReplyRulesList
-                rules={rules}
-                replyId={parseInt(replyId, 10)}
-                onRefresh={refetchRules}
-                onSubmit={handleRuleSubmit}
-                onDelete={handleRuleDelete}
-              />
+        {(!isNew || (isNew && isValidAccount)) && (
+          <Row gutter={[16, 16]} dir={isRTL ? "rtl" : "ltr"}>
+            {/* Rules and Contents Column (2/3 width) - Left in LTR, Right in RTL */}
+            <Col xs={24} lg={16} order={1}>
+              <div
+                style={{ display: "flex", flexDirection: "column", gap: 16 }}
+              >
+                {/* Reply Rules Section - Top */}
+                <ReplyRulesList
+                  rules={rules}
+                  replyId={
+                    isNew
+                      ? null
+                      : replyId && !isNaN(parseInt(replyId, 10))
+                      ? parseInt(replyId, 10)
+                      : null
+                  }
+                  onRefresh={refetchRules}
+                  onSubmit={handleRuleSubmit}
+                  onDelete={handleRuleDelete}
+                />
+
+                {/* Reply Contents Section - Bottom */}
+                <ReplyContentsList
+                  contents={contents}
+                  replyId={
+                    isNew
+                      ? null
+                      : replyId && !isNaN(parseInt(replyId, 10))
+                      ? parseInt(replyId, 10)
+                      : null
+                  }
+                  onRefresh={refetchContents}
+                  onSubmit={handleContentSubmit}
+                  onDelete={handleContentDelete}
+                  onReorder={handleContentReorder}
+                  disabled={isNew}
+                  hasQuickReply={hasQuickReply}
+                  quickReplyContent={quickReplyContent}
+                />
+              </div>
             </Col>
 
-            {/* Reply Contents Section */}
+            {/* Instagram Preview Column (1/3 width) - Right in LTR, Left in RTL */}
             <Col xs={24} lg={8} order={2}>
-              <ReplyContentsList
-                contents={contents}
-                replyId={parseInt(replyId, 10)}
-                onRefresh={refetchContents}
-                onSubmit={handleContentSubmit}
-                onDelete={handleContentDelete}
-              />
-            </Col>
-
-            {/* Instagram Preview Section */}
-            <Col xs={24} lg={8} order={isRTL ? 1 : 3}>
               <Card
                 title={t("replies.instagramPreview")}
                 style={{ position: "sticky", top: 20 }}
               >
                 <InstagramDMMockup
                   contents={contents}
+                  rules={rules}
                   customerName={t("replies.sampleCustomerMessage")}
-                  messages={[
-                    {
-                      type: "sent",
-                      text:
-                        rules.length > 0
-                          ? `${t("replies.sampleCustomerMessage")}: "${
-                              rules[0]?.value || "Hello"
-                            }"`
-                          : t("replies.sampleCustomerMessage"),
-                      timestamp: "10:30 AM",
-                    },
-                  ]}
                 />
               </Card>
             </Col>

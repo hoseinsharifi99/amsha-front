@@ -38,7 +38,7 @@ export default function Signup() {
 
   return (
     <PageLayout showFooter={false}>
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 'calc(100vh - 80px)', background: '#f0f2f5', padding: '20px' }}>
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 'calc(100vh - 80px)', padding: '20px' }}>
         <Card style={{ width: 400, maxWidth: '100%' }}>
           <h2 style={{ textAlign: 'center', marginBottom: 24 }}>{t("auth.signup")}</h2>
           <Form
