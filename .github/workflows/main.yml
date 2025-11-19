@@ -1,0 +1,31 @@
+name: Main
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    with:
+      image_name: front-end
+      image_tag: ${{ github.sha }}
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    uses: ./.github/workflows/deploy.yml
+    with:
+      image_name: front-end
+      image_tag: ${{ github.sha }}
+      server_host: ${{ vars.SERVER_HOST }}
+      server_user: ${{ vars.SERVER_USER }}
+    secrets:
+      SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+

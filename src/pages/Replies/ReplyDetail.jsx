@@ -10,6 +10,7 @@ import {
   Col,
   Typography,
   Switch,
+  Breadcrumb,
 } from "antd";
 import { EditOutlined } from "@ant-design/icons";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -471,6 +472,48 @@ export default function ReplyDetail() {
   return (
     <PageLayout>
       <div className="container mx-auto px-4 py-6" dir={isRTL ? "rtl" : "ltr"}>
+        <Breadcrumb
+          style={{ marginBottom: 16 }}
+          items={[
+            {
+              title: (
+                <span
+                  onClick={() => navigate("/dashboard")}
+                  style={{ cursor: "pointer", color: "#1890ff" }}
+                >
+                  {t("breadcrumb.dashboard")}
+                </span>
+              ),
+            },
+            {
+              title: (
+                <span
+                  onClick={() => navigate("/accounts")}
+                  style={{ cursor: "pointer", color: "#1890ff" }}
+                >
+                  {t("breadcrumb.accounts")}
+                </span>
+              ),
+            },
+            {
+              title: accountId ? (
+                <span
+                  onClick={() => navigate(`/accounts/${accountId}/replies`)}
+                  style={{ cursor: "pointer", color: "#1890ff" }}
+                >
+                  {t("breadcrumb.replies")}
+                </span>
+              ) : (
+                t("breadcrumb.replies")
+              ),
+            },
+            {
+              title: isNew
+                ? t("replies.addNewAutoReply")
+                : t("breadcrumb.replyDetail"),
+            },
+          ]}
+        />
         {/* Title Section */}
         <div className="mb-6">
           {isNew ? (

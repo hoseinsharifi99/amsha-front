@@ -26,12 +26,16 @@ const isPersianMode = () => {
   return false;
 };
 
-// Get API base URL - same backend handles both Persian and English
+// Get API base URL - use services.socialconverse.com for production
 const getApiBaseUrl = () => {
   if (import.meta.env.VITE_API_BASE_URL) {
     return import.meta.env.VITE_API_BASE_URL;
   }
-  // Same backend port for both languages - backend detects language from X-Domain header
+  // Production API endpoint
+  if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+    return "https://services.socialconverse.com/api/v1";
+  }
+  // Development - same backend port for both languages
   return "http://localhost:8000/api/v1";
 };
 
@@ -65,7 +69,7 @@ const getCurrentDomain = () => {
   return isPersianMode() ? "replio.ir" : "socialconverse.com";
 };
 
-// Request interceptor - add JWT token and domain header
+// Request interceptor - add JWT token, domain header, and language header
 client.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("access_token");
@@ -76,6 +80,10 @@ client.interceptors.request.use(
     // Add domain header - backend uses this to determine language
     const domain = getCurrentDomain();
     config.headers["X-Domain"] = domain;
+
+    // Add language header for services.socialconverse.com API
+    const isPersian = isPersianMode();
+    config.headers["X-Language"] = isPersian ? "fa" : "en";
 
     // If data is FormData, don't set Content-Type - let browser set it with boundary
     if (config.data instanceof FormData) {

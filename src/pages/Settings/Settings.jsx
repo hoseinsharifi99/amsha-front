@@ -1,14 +1,16 @@
-import { useState, useEffect } from 'react';
-import { Form, Input, Button, Card, message } from 'antd';
-import { useTranslation } from 'react-i18next';
-import { useAuth } from '../../contexts/AuthContext';
-import PageLayout from '../../components/Layout/PageLayout';
+import { useState, useEffect } from "react";
+import { Form, Input, Button, Card, message, Breadcrumb } from "antd";
+import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { useAuth } from "../../contexts/AuthContext";
+import PageLayout from "../../components/Layout/PageLayout";
 
 export default function Settings() {
   const { user, updateProfile } = useAuth();
   const [loading, setLoading] = useState(false);
   const [form] = Form.useForm();
   const { t } = useTranslation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (user) {
@@ -35,6 +37,24 @@ export default function Settings() {
   return (
     <PageLayout>
       <div className="container mx-auto px-4 py-6">
+        <Breadcrumb
+          style={{ marginBottom: 16 }}
+          items={[
+            {
+              title: (
+                <span
+                  onClick={() => navigate("/dashboard")}
+                  style={{ cursor: "pointer", color: "#1890ff" }}
+                >
+                  {t("breadcrumb.dashboard")}
+                </span>
+              ),
+            },
+            {
+              title: t("breadcrumb.settings"),
+            },
+          ]}
+        />
         <Card title={t("dashboard.settings")}>
           <Form
             form={form}
@@ -45,7 +65,9 @@ export default function Settings() {
             <Form.Item
               label={t("auth.firstName")}
               name="first_name"
-              rules={[{ required: true, message: t("auth.pleaseInputFirstName") }]}
+              rules={[
+                { required: true, message: t("auth.pleaseInputFirstName") },
+              ]}
             >
               <Input />
             </Form.Item>
@@ -53,15 +75,14 @@ export default function Settings() {
             <Form.Item
               label={t("auth.lastName")}
               name="last_name"
-              rules={[{ required: true, message: t("auth.pleaseInputLastName") }]}
+              rules={[
+                { required: true, message: t("auth.pleaseInputLastName") },
+              ]}
             >
               <Input />
             </Form.Item>
 
-            <Form.Item
-              label={t("auth.phone")}
-              name="phone"
-            >
+            <Form.Item label={t("auth.phone")} name="phone">
               <Input />
             </Form.Item>
 
@@ -76,4 +97,3 @@ export default function Settings() {
     </PageLayout>
   );
 }
-

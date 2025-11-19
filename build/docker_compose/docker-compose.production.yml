@@ -11,10 +11,14 @@ services:
       - main_network
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.front-end.rule=(Host(`replio.ir`) || Host(`www.replio.ir`) || Host(`socialconverse.com`) || Host(`www.socialconverse.com`)) && !PathPrefix(`/api`) && !PathPrefix(`/admin`) && !PathPrefix(`/media`)"
-      - "traefik.http.routers.front-end.priority=1"
-      - "traefik.http.routers.front-end.tls=true"
-      - "traefik.http.routers.front-end.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.front-end-en.rule=(Host(`socialconverse.com`) || Host(`www.socialconverse.com`)) && !PathPrefix(`/api`) && !PathPrefix(`/admin`) && !PathPrefix(`/media`)"
+      - "traefik.http.routers.front-end-en.priority=1"
+      - "traefik.http.routers.front-end-en.tls=true"
+      - "traefik.http.routers.front-end-en.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.front-end-fa.rule=(Host(`replio.ir`) || Host(`www.replio.ir`)) && !PathPrefix(`/api`) && !PathPrefix(`/admin`) && !PathPrefix(`/media`)"
+      - "traefik.http.routers.front-end-fa.priority=1"
+      - "traefik.http.routers.front-end-fa.tls=true"
+      - "traefik.http.routers.front-end-fa.tls.certresolver=letsencrypt"
       - "traefik.http.services.front-end.loadbalancer.server.port=80"
 
 networks:

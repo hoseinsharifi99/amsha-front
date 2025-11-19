@@ -38,7 +38,11 @@ export default function Header() {
             {t("common.appName")}
           </span>
         </div>
-        <div className={`flex items-center gap-4 ${isRTL ? "flex-row-reverse" : ""}`}>
+        <div
+          className={`flex items-center gap-4 ${
+            isRTL ? "flex-row-reverse" : ""
+          }`}
+        >
           <button
             onClick={() => navigate("/pricing")}
             className="text-gray-700 hover:text-gray-900 font-medium transition-colors px-4 py-2 rounded-lg hover:bg-gray-100"
@@ -46,13 +50,34 @@ export default function Header() {
             {t("header.pricing")}
           </button>
           {isAuthenticated ? (
-            <Button
-              type="primary"
-              onClick={() => navigate("/dashboard")}
-              className="bg-gradient-to-r from-purple-600 to-blue-600 border-none shadow-lg shadow-purple-500/30 hover:shadow-xl hover:shadow-purple-500/40 transition-all"
-            >
-              {t("header.dashboard")}
-            </Button>
+            <>
+              <button
+                onClick={() => navigate("/settings")}
+                className="text-gray-700 hover:text-gray-900 font-medium transition-colors px-4 py-2 rounded-lg hover:bg-gray-100 flex items-center gap-2"
+              >
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                  />
+                </svg>
+                {t("header.profile")}
+              </button>
+              <Button
+                type="primary"
+                onClick={() => navigate("/dashboard")}
+                className="bg-gradient-to-r from-purple-600 to-blue-600 border-none shadow-lg shadow-purple-500/30 hover:shadow-xl hover:shadow-purple-500/40 transition-all"
+              >
+                {t("header.dashboard")}
+              </Button>
+            </>
           ) : (
             <>
               <button
@@ -75,4 +100,3 @@ export default function Header() {
     </header>
   );
 }
-

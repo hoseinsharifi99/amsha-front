@@ -1,9 +1,9 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Table, Button, Card, Switch, message } from 'antd';
-import { useParams, useNavigate } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
-import PageLayout from '../../components/Layout/PageLayout';
-import client from '../../api/client';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Table, Button, Card, Switch, message, Breadcrumb } from "antd";
+import { useParams, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import PageLayout from "../../components/Layout/PageLayout";
+import client from "../../api/client";
 
 export default function ReplyList() {
   const { accountId } = useParams();
@@ -12,7 +12,7 @@ export default function ReplyList() {
   const queryClient = useQueryClient();
 
   const { data: replies, isLoading } = useQuery({
-    queryKey: ['replies', accountId],
+    queryKey: ["replies", accountId],
     queryFn: async () => {
       const response = await client.get(`/replies/?account_id=${accountId}`);
       return response.data.results || response.data;
@@ -29,7 +29,7 @@ export default function ReplyList() {
     },
     onSuccess: () => {
       // Invalidate and refetch replies data
-      queryClient.invalidateQueries({ queryKey: ['replies', accountId] });
+      queryClient.invalidateQueries({ queryKey: ["replies", accountId] });
       message.success(t("messages.success.accountStatusUpdated"));
     },
     onError: (error) => {
@@ -51,10 +51,41 @@ export default function ReplyList() {
   return (
     <PageLayout>
       <div className="container mx-auto px-4 py-6">
+        <Breadcrumb
+          style={{ marginBottom: 16 }}
+          items={[
+            {
+              title: (
+                <span
+                  onClick={() => navigate("/dashboard")}
+                  style={{ cursor: "pointer", color: "#1890ff" }}
+                >
+                  {t("breadcrumb.dashboard")}
+                </span>
+              ),
+            },
+            {
+              title: (
+                <span
+                  onClick={() => navigate("/accounts")}
+                  style={{ cursor: "pointer", color: "#1890ff" }}
+                >
+                  {t("breadcrumb.accounts")}
+                </span>
+              ),
+            },
+            {
+              title: t("breadcrumb.replies"),
+            },
+          ]}
+        />
         <Card
           title={t("replies.title")}
           extra={
-            <Button type="primary" onClick={() => navigate(`/accounts/${accountId}/replies/new`)}>
+            <Button
+              type="primary"
+              onClick={() => navigate(`/accounts/${accountId}/replies/new`)}
+            >
               {t("replies.createReply")}
             </Button>
           }
@@ -64,11 +95,11 @@ export default function ReplyList() {
             loading={isLoading}
             rowKey="id"
             columns={[
-              { title: t("common.name"), dataIndex: 'name', key: 'name' },
+              { title: t("common.name"), dataIndex: "name", key: "name" },
               {
                 title: t("common.status"),
-                dataIndex: 'is_active',
-                key: 'is_active',
+                dataIndex: "is_active",
+                key: "is_active",
                 render: (val, record) => (
                   <Switch
                     checked={val !== false}
@@ -81,9 +112,13 @@ export default function ReplyList() {
               },
               {
                 title: t("common.actions"),
-                key: 'actions',
+                key: "actions",
                 render: (_, record) => (
-                  <Button onClick={() => navigate(`/accounts/${accountId}/replies/${record.id}`)}>
+                  <Button
+                    onClick={() =>
+                      navigate(`/accounts/${accountId}/replies/${record.id}`)
+                    }
+                  >
                     {t("common.edit")}
                   </Button>
                 ),
@@ -95,4 +130,3 @@ export default function ReplyList() {
     </PageLayout>
   );
 }
-

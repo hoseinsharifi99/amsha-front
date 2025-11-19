@@ -35,7 +35,16 @@
     "pricing": "تعرفه",
     "dashboard": "داشبورد",
     "login": "ورود",
-    "getStarted": "شروع کنید"
+    "getStarted": "شروع کنید",
+    "profile": "پروفایل"
+  },
+  "breadcrumb": {
+    "dashboard": "داشبورد",
+    "accounts": "حساب‌ها",
+    "replies": "پاسخ‌ها",
+    "replyDetail": "جزئیات پاسخ",
+    "settings": "تنظیمات",
+    "subscription": "اشتراک"
   },
   "footer": {
     "description": "پیام‌های مستقیم اینستاگرام خود را با پاسخ‌های هوشمند خودکار کنید. با مشتریان ۲۴/۷ در ارتباط باشید و هیچ پیامی را از دست ندهید.",
@@ -85,7 +94,9 @@
     "recentAccounts": "حساب‌های اخیر",
     "username": "نام کاربری",
     "platform": "پلتفرم",
-    "viewReplies": "مشاهده پاسخ‌ها"
+    "viewReplies": "مشاهده پاسخ‌ها",
+    "viewAllAccounts": "مشاهده همه حساب‌ها",
+    "noAccounts": "هنوز هیچ حساب اینستاگرامی متصل نشده است. اولین حساب خود را متصل کنید تا شروع کنید!"
   },
   "accounts": {
     "title": "حساب‌های اینستاگرام",
@@ -100,7 +111,14 @@
     "failedToDeleteAccount": "حذف حساب ناموفق بود",
     "confirmDeleteAccount": "آیا مطمئن هستید که می‌خواهید این حساب را حذف کنید؟",
     "reachedAccountLimit": "به حد مجاز حساب‌ها رسیده‌اید. لطفا پلان خود را ارتقا دهید.",
-    "failedToConnectAccount": "اتصال حساب ناموفق بود"
+    "cannotAddAccount": "امکان افزودن حساب جدید وجود ندارد",
+    "viewPricing": "مشاهده تعرفه",
+    "failedToConnectAccount": "اتصال حساب ناموفق بود",
+    "accountConnectedSuccessfully": "حساب اینستاگرام با موفقیت متصل شد!",
+    "connectingToInstagram": "در حال اتصال به اینستاگرام...",
+    "failedToProcessConnection": "پردازش اتصال ناموفق بود",
+    "instagramAuthorizationFailed": "مجوزدهی اینستاگرام ناموفق بود: {{error}}",
+    "noAuthorizationUrl": "آدرس مجوزدهی دریافت نشد"
   },
   "replies": {
     "title": "پاسخ‌ها",

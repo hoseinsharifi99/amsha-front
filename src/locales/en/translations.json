@@ -35,7 +35,16 @@
     "pricing": "Pricing",
     "dashboard": "Dashboard",
     "login": "Login",
-    "getStarted": "Get Started"
+    "getStarted": "Get Started",
+    "profile": "Profile"
+  },
+  "breadcrumb": {
+    "dashboard": "Dashboard",
+    "accounts": "Accounts",
+    "replies": "Replies",
+    "replyDetail": "Reply Detail",
+    "settings": "Settings",
+    "subscription": "Subscription"
   },
   "footer": {
     "description": "Automate your Instagram DMs with AI-powered responses. Engage with customers 24/7 and never miss a message.",
@@ -85,7 +94,9 @@
     "recentAccounts": "Recent Accounts",
     "username": "Username",
     "platform": "Platform",
-    "viewReplies": "View Replies"
+    "viewReplies": "View Replies",
+    "viewAllAccounts": "View All Accounts",
+    "noAccounts": "No Instagram accounts connected yet. Connect your first account to get started!"
   },
   "accounts": {
     "title": "Instagram Accounts",
@@ -100,7 +111,14 @@
     "failedToDeleteAccount": "Failed to delete account",
     "confirmDeleteAccount": "Are you sure you want to delete this account?",
     "reachedAccountLimit": "You have reached your account limit. Please upgrade your plan.",
-    "failedToConnectAccount": "Failed to connect account"
+    "cannotAddAccount": "Cannot Add New Account",
+    "viewPricing": "View Pricing",
+    "failedToConnectAccount": "Failed to connect account",
+    "accountConnectedSuccessfully": "Instagram account connected successfully!",
+    "connectingToInstagram": "Connecting to Instagram...",
+    "failedToProcessConnection": "Failed to process connection",
+    "instagramAuthorizationFailed": "Instagram authorization failed: {{error}}",
+    "noAuthorizationUrl": "No authorization URL received"
   },
   "replies": {
     "title": "Replies",
