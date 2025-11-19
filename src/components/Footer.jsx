@@ -10,12 +10,12 @@ export default function Footer() {
   return (
     <footer className="bg-gray-900 text-gray-300 py-12 px-6 md:px-12 lg:px-20">
       <div className="max-w-7xl mx-auto">
-        <div className="grid md:grid-cols-4 gap-8 mb-8">
+        <div className={`grid md:grid-cols-4 gap-8 mb-8 ${isRTL ? "md:grid-flow-dense" : ""}`}>
           {/* Brand */}
-          <div className="md:col-span-2">
+          <div className={`md:col-span-2 ${isRTL ? "md:col-start-3 md:col-end-5" : ""}`}>
             <div
               className={`flex items-center gap-3 mb-4 ${
-                isRTL ? "flex-row-reverse" : ""
+                isRTL ? "flex-row-reverse justify-end" : ""
               }`}
             >
               <div className="w-10 h-10 bg-gradient-to-br from-purple-600 to-blue-600 rounded-xl flex items-center justify-center">
@@ -35,7 +35,7 @@ export default function Footer() {
               </div>
               <span className="text-xl font-bold text-white">{t("common.appName")}</span>
             </div>
-            <p className="text-gray-400 mb-4 max-w-md">
+            <p className={`text-gray-400 mb-4 max-w-md ${isRTL ? "text-right" : ""}`}>
               {t("footer.description")}
             </p>
           </div>
@@ -43,7 +43,7 @@ export default function Footer() {
           {/* Links */}
           <div>
             <h4 className="text-white font-semibold mb-4">{t("footer.product")}</h4>
-            <ul className={`space-y-2 ${isRTL ? "space-y-reverse" : ""}`}>
+            <ul className="space-y-2">
               <li>
                 <button className="text-gray-400 hover:text-white transition-colors">
                   {t("footer.features")}
@@ -67,7 +67,7 @@ export default function Footer() {
 
           <div>
             <h4 className="text-white font-semibold mb-4">{t("footer.company")}</h4>
-            <ul className={`space-y-2 ${isRTL ? "space-y-reverse" : ""}`}>
+            <ul className="space-y-2">
               <li>
                 <button className="text-gray-400 hover:text-white transition-colors">
                   {t("footer.about")}
