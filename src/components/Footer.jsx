@@ -74,12 +74,18 @@ export default function Footer() {
                 </button>
               </li>
               <li>
-                <button className="text-gray-400 hover:text-white transition-colors">
+                <button
+                  onClick={() => navigate("/privacy")}
+                  className="text-gray-400 hover:text-white transition-colors"
+                >
                   {t("footer.privacyPolicy")}
                 </button>
               </li>
               <li>
-                <button className="text-gray-400 hover:text-white transition-colors">
+                <button
+                  onClick={() => navigate("/terms")}
+                  className="text-gray-400 hover:text-white transition-colors"
+                >
                   {t("footer.termsOfService")}
                 </button>
               </li>

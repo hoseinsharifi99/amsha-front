@@ -10,6 +10,8 @@ import ReplyDetail from '../pages/Replies/ReplyDetail';
 import Pricing from '../pages/Pricing/Pricing';
 import Subscription from '../pages/Subscription/Subscription';
 import Settings from '../pages/Settings/Settings';
+import PrivacyPolicy from '../pages/PrivacyPolicy';
+import TermsOfService from '../pages/TermsOfService';
 
 // Protected route wrapper
 const ProtectedRoute = () => {
@@ -95,6 +97,14 @@ export const router = createBrowserRouter([
   {
     path: '/pricing',
     element: <Pricing />,
+  },
+  {
+    path: '/privacy',
+    element: <PrivacyPolicy />,
+  },
+  {
+    path: '/terms',
+    element: <TermsOfService />,
   },
 ]);
 
