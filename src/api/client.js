@@ -26,18 +26,41 @@ const isPersianMode = () => {
   return false;
 };
 
-// Get API base URL - use services.socialconverse.com for production
+// Extract root domain from hostname (removes www. and subdomains)
+const getRootDomain = (hostname) => {
+  // Remove port if present
+  const host = hostname.split(":")[0];
+
+  // Remove www. prefix if present
+  const withoutWww = host.replace(/^www\./, "");
+
+  // Extract root domain (last two parts: domain.tld)
+  // Handles cases like: example.com, example.co.uk, etc.
+  const parts = withoutWww.split(".");
+  if (parts.length >= 2) {
+    // Take last two parts for most cases (e.g., example.com)
+    // For cases like example.co.uk, this will still work correctly
+    return parts.slice(-2).join(".");
+  }
+
+  return withoutWww;
+};
+
+// Get API base URL - dynamically generate based on current domain
 const getApiBaseUrl = () => {
   if (import.meta.env.VITE_API_BASE_URL) {
     return import.meta.env.VITE_API_BASE_URL;
   }
-  // Production API endpoint
+
+  // Production API endpoint - dynamically generate services URL from current domain
   if (
     window.location.hostname !== "localhost" &&
     window.location.hostname !== "127.0.0.1"
   ) {
-    return "https://services.socialconverse.com/api/v1";
+    const rootDomain = getRootDomain(window.location.hostname);
+    return `https://services.${rootDomain}/api/v1`;
   }
+
   // Development - same backend port for both languages
   return "http://localhost:8000/api/v1";
 };

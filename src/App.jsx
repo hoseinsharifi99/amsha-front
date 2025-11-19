@@ -19,8 +19,8 @@ function App() {
   // Initialize language on mount
   useEffect(() => {
     const hostname = window.location.hostname;
-    const domain = localStorage.getItem("domain");
     let lang = "en";
+    let detectedDomain = "socialconverse.com";
 
     // Check for dev override
     if (isDev) {
@@ -28,25 +28,50 @@ function App() {
       if (override) {
         lang = override;
       } else {
-        // Domain-based detection
+        // Domain-based detection - prioritize hostname over localStorage
         if (hostname.includes("replio.ir")) {
           lang = "fa";
-        } else if (domain) {
-          lang = domain === "replio.ir" ? "fa" : "en";
+          detectedDomain = "replio.ir";
+        } else if (hostname.includes("socialconverse.com")) {
+          lang = "en";
+          detectedDomain = "socialconverse.com";
         } else {
-          // For localhost, default to Persian (fa)
-          lang =
-            hostname === "localhost" || hostname === "127.0.0.1" ? "fa" : "en";
+          // For localhost, check localStorage or default to Persian (fa)
+          const storedDomain = localStorage.getItem("domain");
+          if (storedDomain === "replio.ir") {
+            lang = "fa";
+            detectedDomain = "replio.ir";
+          } else {
+            lang =
+              hostname === "localhost" || hostname === "127.0.0.1"
+                ? "fa"
+                : "en";
+            detectedDomain = lang === "fa" ? "replio.ir" : "socialconverse.com";
+          }
         }
       }
     } else {
-      // Domain-based detection for production
+      // Domain-based detection for production - prioritize hostname
       if (hostname.includes("replio.ir")) {
         lang = "fa";
-      } else if (domain) {
-        lang = domain === "replio.ir" ? "fa" : "en";
-      } else {
+        detectedDomain = "replio.ir";
+        // Ensure localStorage matches hostname
+        localStorage.setItem("domain", "replio.ir");
+      } else if (hostname.includes("socialconverse.com")) {
         lang = "en";
+        detectedDomain = "socialconverse.com";
+        // Ensure localStorage matches hostname
+        localStorage.setItem("domain", "socialconverse.com");
+      } else {
+        // Fallback to localStorage or default to English
+        const storedDomain = localStorage.getItem("domain");
+        if (storedDomain === "replio.ir") {
+          lang = "fa";
+          detectedDomain = "replio.ir";
+        } else {
+          lang = "en";
+          detectedDomain = "socialconverse.com";
+        }
       }
     }
 

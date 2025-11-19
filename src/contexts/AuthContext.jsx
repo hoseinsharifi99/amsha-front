@@ -20,14 +20,19 @@ export const AuthProvider = ({ children }) => {
   // Get domain from current location
   useEffect(() => {
     const hostname = window.location.hostname;
+    let detectedDomain;
+    
     if (hostname.includes("replio.ir")) {
-      setDomain("replio.ir");
+      detectedDomain = "replio.ir";
     } else if (hostname.includes("socialconverse.com")) {
-      setDomain("socialconverse.com");
+      detectedDomain = "socialconverse.com";
     } else {
-      setDomain(localStorage.getItem("domain") || "replio.ir");
+      // For localhost or unknown domains, check localStorage or default based on context
+      detectedDomain = localStorage.getItem("domain") || "socialconverse.com";
     }
-    localStorage.setItem("domain", domain || "replio.ir");
+    
+    setDomain(detectedDomain);
+    localStorage.setItem("domain", detectedDomain);
   }, []);
 
   // Check if user is authenticated on mount
