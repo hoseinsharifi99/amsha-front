@@ -131,8 +131,8 @@ client.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    // If 401 and not already retrying, try to refresh token
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    // If 401 and not already retrying, try to refresh tokenonFinish
+    if (error.response?.status === 401 && !originalRequest._retry ) {
       originalRequest._retry = true;
 
       try {
@@ -141,7 +141,9 @@ client.interceptors.response.use(
           // No refresh token, redirect to login
           localStorage.removeItem("access_token");
           localStorage.removeItem("refresh_token");
+          if(window.location.pathname !== "/login") {
           window.location.href = "/login";
+          }
           return Promise.reject(error);
         }
 

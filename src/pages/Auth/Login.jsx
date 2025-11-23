@@ -6,16 +6,17 @@ import { useAuth } from '../../contexts/AuthContext';
 import PageLayout from '../../components/Layout/PageLayout';
 
 export default function Login() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { login } = useAuth();
   const { t } = useTranslation();
 
-  const onFinish = async (values) => {
+  const onFinish = async (e) => {
     setLoading(true);
-    const result = await login(values.email, values.password);
+    const result = await login(email, password);
     setLoading(false);
-
     if (result.success) {
       message.success(t("auth.loginSuccessful"));
       navigate('/dashboard');
@@ -31,7 +32,6 @@ export default function Login() {
           <h2 style={{ textAlign: 'center', marginBottom: 24 }}>{t("auth.login")}</h2>
           <Form
             name="login"
-            onFinish={onFinish}
             layout="vertical"
             autoComplete="off"
           >
@@ -43,7 +43,7 @@ export default function Login() {
                 { type: 'email', message: t("auth.pleaseEnterValidEmail") },
               ]}
             >
-              <Input />
+              <Input onChange={()=>setEmail(event.target.value)} />
             </Form.Item>
 
             <Form.Item
@@ -51,11 +51,11 @@ export default function Login() {
               name="password"
               rules={[{ required: true, message: t("auth.pleaseInputPassword") }]}
             >
-              <Input.Password />
+            <Input.Password onChange={()=>setPassword(event.target.value)}/>
             </Form.Item>
 
             <Form.Item>
-              <Button type="primary" htmlType="submit" block loading={loading}>
+              <Button type="primary" htmlType="submit" block loading={loading} onClick={onFinish}>
                 {t("auth.login")}
               </Button>
             </Form.Item>
