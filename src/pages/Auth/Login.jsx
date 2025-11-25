@@ -1,26 +1,29 @@
 import { useState } from 'react';
-import { Form, Input, Button, Card, message } from 'antd';
+import { Form, Input, Button, Card, Alert, message } from 'antd';
 import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 import PageLayout from '../../components/Layout/PageLayout';
 
 export default function Login() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
   const navigate = useNavigate();
   const { login } = useAuth();
   const { t } = useTranslation();
 
-  const onFinish = async (values) => {
+  const onFinish = async () => {
     setLoading(true);
-    const result = await login(values.email, values.password);
+    setErrorMessage('');
+    const result = await login(email, password);
     setLoading(false);
-
     if (result.success) {
       message.success(t("auth.loginSuccessful"));
       navigate('/dashboard');
     } else {
-      message.error(result.error || t("auth.loginFailed"));
+      setErrorMessage(result.error || t("auth.loginFailed"));
     }
   };
 
@@ -31,9 +34,9 @@ export default function Login() {
           <h2 style={{ textAlign: 'center', marginBottom: 24 }}>{t("auth.login")}</h2>
           <Form
             name="login"
-            onFinish={onFinish}
             layout="vertical"
             autoComplete="off"
+            onFinish={onFinish}
           >
             <Form.Item
               label={t("auth.email")}
@@ -43,7 +46,7 @@ export default function Login() {
                 { type: 'email', message: t("auth.pleaseEnterValidEmail") },
               ]}
             >
-              <Input />
+              <Input onChange={(event) => setEmail(event.target.value)} />
             </Form.Item>
 
             <Form.Item
@@ -51,7 +54,7 @@ export default function Login() {
               name="password"
               rules={[{ required: true, message: t("auth.pleaseInputPassword") }]}
             >
-              <Input.Password />
+              <Input.Password onChange={(event) => setPassword(event.target.value)} />
             </Form.Item>
 
             <Form.Item>
@@ -59,6 +62,15 @@ export default function Login() {
                 {t("auth.login")}
               </Button>
             </Form.Item>
+
+            {errorMessage && (
+              <Alert
+                type="error"
+                message={errorMessage}
+                showIcon
+                style={{ marginBottom: 16 }}
+              />
+            )}
 
             <div style={{ textAlign: 'center' }}>
               {t("auth.dontHaveAccount")} <Link to="/signup">{t("auth.signUpLink")}</Link>
