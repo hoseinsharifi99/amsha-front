@@ -58,7 +58,7 @@ export default function HowItWorksSection() {
   const { t } = useTranslation();
 
   return (
-    <section className="py-24 px-6 md:px-12 lg:px-20 bg-gradient-to-b from-white to-gray-50">
+    <section className="py-24 px-6 md:px-12 lg:px-20 bg-gradient-to-b from-white to-gray-50 overflow-hidden">
       <div className="max-w-7xl mx-auto">
         {/* Section Header */}
         <div className="text-center mb-16">
